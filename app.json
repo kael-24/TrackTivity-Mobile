@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "TrackTivity",
+    "slug": "tracktivity-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "tracktivity",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.tracktivity.mobile",
+      "permissions": [
+        "android.permission.PACKAGE_USAGE_STATS",
+        "android.permission.FOREGROUND_SERVICE"
+      ]
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-asset"
+    ]
+  }
+}

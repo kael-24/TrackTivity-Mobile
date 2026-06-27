@@ -7,7 +7,11 @@ import { colors } from '../theme';
 const guide = [
   {
     title: 'What gets tracked',
-    copy: 'TrackTivity records focused app or website sessions after you grant the relevant Android permissions. Idle time is kept separate from active usage.'
+    copy: 'TrackTivity records focused app sessions after you grant Android Usage Access. Website sessions arrive in a later opt-in milestone. Idle time is kept separate from active usage.'
+  },
+  {
+    title: 'Usage Access',
+    copy: 'Android Usage Access lets TrackTivity read foreground and background app events locally. Use Settings to open the Android permission screen, refresh tracking, pause collection, or change the idle timeout.'
   },
   {
     title: 'Website tracking',

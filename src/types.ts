@@ -21,6 +21,10 @@ export type ActivitySession = {
   source: string;
 };
 
+export type NewActivitySession = Omit<ActivitySession, 'id'> & {
+  id?: string;
+};
+
 export type SummaryItem = {
   label: string;
   seconds: number;

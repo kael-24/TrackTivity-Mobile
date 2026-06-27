@@ -13,15 +13,12 @@
       "supportsTablet": false
     },
     "android": {
-      "package": "com.tracktivity.mobile",
-      "permissions": [
-        "android.permission.PACKAGE_USAGE_STATS",
-        "android.permission.FOREGROUND_SERVICE"
-      ]
+      "package": "com.tracktivity.mobile"
     },
     "plugins": [
       "expo-sqlite",
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withTrackTivityUsageAccess"
     ]
   }
 }

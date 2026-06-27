@@ -1,7 +1,8 @@
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { getDeviceTimezoneLabel } from '../utils/dateTime';
-import { AppModel, TimeRange } from '../types';
+import { AppModel, PermissionState, TimeRange } from '../types';
 import {
   getDurationTotal,
   getRecentSessions,
@@ -9,10 +10,20 @@ import {
   getTopApps,
   getTopWebsites
 } from '../storage/repositories';
+import {
+  openUsageAccessSettings,
+  refreshActivityTracking,
+  setIdleTimeoutMinutes,
+  setTrackingPaused
+} from '../services/activityTracking';
 
 type AppStateContextValue = {
   model: AppModel;
   refresh: () => Promise<void>;
+  openUsageSettings: () => Promise<void>;
+  refreshTrackingNow: () => Promise<void>;
+  setPaused: (paused: boolean) => Promise<void>;
+  setIdleTimeout: (minutes: number) => Promise<void>;
   setSelectedRange: (range: TimeRange) => void;
 };
 
@@ -37,7 +48,7 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 export function AppStateProvider({ children }: PropsWithChildren) {
   const [model, setModel] = useState<AppModel>(defaultModel);
 
-  async function refresh() {
+  const refreshModel = useCallback(async () => {
     const [
       usageAccess,
       accessibilityAccess,
@@ -63,13 +74,12 @@ export function AppStateProvider({ children }: PropsWithChildren) {
     ]);
 
     const isPaused = trackingPaused === 'true';
-    const usageStatus = usageAccess === 'granted' ? 'granted' : usageAccess === 'denied' ? 'denied' : 'unknown';
+    const usageStatus = normalizePermissionState(usageAccess);
 
     setModel((current) => ({
       ...current,
       usageAccess: usageStatus,
-      accessibilityAccess:
-        accessibilityAccess === 'granted' ? 'granted' : accessibilityAccess === 'denied' ? 'denied' : 'unknown',
+      accessibilityAccess: normalizePermissionState(accessibilityAccess),
       websiteTrackingEnabled: websiteTrackingEnabled === 'true',
       trackingPaused: isPaused,
       idleTimeoutMinutes: idleTimeout ? Number(idleTimeout) : 3,
@@ -80,19 +90,49 @@ export function AppStateProvider({ children }: PropsWithChildren) {
       topWebsites,
       recentSessions
     }));
-  }
+  }, []);
+
+  const refresh = useCallback(async () => {
+    await refreshActivityTracking();
+    await refreshModel();
+  }, [refreshModel]);
 
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [refresh]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void refresh();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [refresh]);
 
   const value = useMemo<AppStateContextValue>(
     () => ({
       model,
       refresh,
+      openUsageSettings: async () => {
+        await openUsageAccessSettings();
+        await refreshModel();
+      },
+      refreshTrackingNow: refresh,
+      setPaused: async (paused) => {
+        await setTrackingPaused(paused);
+        await refreshModel();
+      },
+      setIdleTimeout: async (minutes) => {
+        await setIdleTimeoutMinutes(minutes);
+        await refreshModel();
+      },
       setSelectedRange: (selectedRange) => setModel((current) => ({ ...current, selectedRange }))
     }),
-    [model]
+    [model, refresh, refreshModel]
   );
 
   return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>;
@@ -106,4 +146,12 @@ export function useAppStateModel() {
   }
 
   return value;
+}
+
+function normalizePermissionState(value: string | null): PermissionState {
+  if (value === 'granted' || value === 'denied' || value === 'unavailable') {
+    return value;
+  }
+
+  return 'unknown';
 }

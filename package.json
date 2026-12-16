@@ -9,7 +9,8 @@
     "start:tunnel": "node scripts/run-expo.js start --tunnel --port 8081",
     "android": "node scripts/run-expo.js run:android",
     "prebuild": "node scripts/run-expo.js prebuild --platform android",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "expo": "~53.0.0",

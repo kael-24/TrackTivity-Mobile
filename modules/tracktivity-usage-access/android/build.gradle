@@ -11,9 +11,11 @@ useCoreDependencies()
 
 android {
   namespace "com.tracktivity.usageaccess"
+  compileSdkVersion safeExtGet("compileSdkVersion", 35)
 
   defaultConfig {
     minSdkVersion safeExtGet("minSdkVersion", 23)
     targetSdkVersion safeExtGet("targetSdkVersion", 35)
   }
 }
+
